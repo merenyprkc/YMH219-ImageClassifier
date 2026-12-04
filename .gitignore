@@ -12,3 +12,6 @@ obj/
 
 # Diğer
 *.log
+
+# Veri seti (büyük, README'de nasıl oluşturulacağı anlatılıyor)
+Veri/
