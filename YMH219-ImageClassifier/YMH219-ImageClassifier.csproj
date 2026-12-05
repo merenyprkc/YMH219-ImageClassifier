@@ -19,4 +19,10 @@
     <PackageReference Include="Microsoft.ML.OnnxTransformer" Version="6.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="model.zip">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
