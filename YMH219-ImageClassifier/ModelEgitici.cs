@@ -17,6 +17,22 @@ public class ModelEgitici
     private readonly MLContext _mlContext = new(seed: 1);
 
     /// <summary>
+    /// Çalışma klasöründen yukarı doğru çıkarak "Veri" klasörünü arar. Bulamazsa null döner.
+    /// </summary>
+    public static string? VeriKlasoruBul()
+    {
+        var klasor = new DirectoryInfo(AppContext.BaseDirectory);
+        while (klasor is not null)
+        {
+            var aday = Path.Combine(klasor.FullName, "Veri");
+            if (Directory.Exists(aday))
+                return aday;
+            klasor = klasor.Parent;
+        }
+        return null;
+    }
+
+    /// <summary>
     /// Veri klasöründeki kategori alt klasörlerini tarar ve (yol, etiket) listesi döndürür.
     /// </summary>
     public static List<ModelInput> VeriyiOku(string veriKlasoru)

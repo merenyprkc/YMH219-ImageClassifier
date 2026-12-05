@@ -5,8 +5,66 @@ namespace YMH219_ImageClassifier;
 /// </summary>
 public partial class Form1 : Form
 {
+    // Eğitilen model, uygulamanın çalıştığı klasöre kaydedilir
+    private static readonly string ModelYolu = Path.Combine(AppContext.BaseDirectory, "model.zip");
+
     public Form1()
     {
         InitializeComponent();
+    }
+
+    private async void btnModeliEgit_Click(object? sender, EventArgs e)
+    {
+        var veriKlasoru = ModelEgitici.VeriKlasoruBul();
+        if (veriKlasoru is null)
+        {
+            // Veri klasörü bulunamazsa kullanıcıdan seçmesi istenir
+            using var dialog = new FolderBrowserDialog
+            {
+                Description = "Kategori klasörlerini içeren veri klasörünü seçin (Veri/<kategori>/*.jpg)"
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+                return;
+            veriKlasoru = dialog.SelectedPath;
+        }
+
+        // Eğitim sürerken butonu kapat, ilerleme çubuğunu göster
+        btnModeliEgit.Enabled = false;
+        progressEgitim.Visible = true;
+
+        // Progress<T> UI thread'inde oluşturulduğu için mesajlar güvenle etikete yazılır
+        var ilerleme = new Progress<string>(mesaj => lblDurum.Text = mesaj);
+
+        try
+        {
+            // Eğitim arka planda çalışır, arayüz donmaz
+            var sonuc = await Task.Run(() => new ModelEgitici().EgitVeKaydet(veriKlasoru, ModelYolu, ilerleme));
+            lblDurum.Text = "Eğitim tamamlandı.";
+        }
+        catch (DirectoryNotFoundException ex)
+        {
+            Hata("Veri klasörü bulunamadı.", ex);
+        }
+        catch (InvalidOperationException ex)
+        {
+            Hata(ex.Message, ex);
+        }
+        catch (Exception ex)
+        {
+            Hata("Eğitim sırasında beklenmeyen bir hata oluştu.", ex);
+        }
+        finally
+        {
+            progressEgitim.Visible = false;
+            btnModeliEgit.Enabled = true;
+        }
+    }
+
+    // Hata mesajını kullanıcıya gösterir, uygulama kapanmaz
+    private void Hata(string mesaj, Exception ex)
+    {
+        lblDurum.Text = "Hata: " + mesaj;
+        MessageBox.Show(this, $"{mesaj}\n\nAyrıntı: {ex.Message}", "Hata",
+            MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 }
