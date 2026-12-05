@@ -145,6 +145,100 @@ public partial class Form1 : Form
         }
     }
 
+    // Son toplu tahmin sonuçları (kaydetmek için saklanır)
+    private List<TopluSonuc> _topluSonuclar = [];
+
+    private async void btnTopluTahmin_Click(object? sender, EventArgs e)
+    {
+        if (!_tahminci.ModelYuklendi)
+        {
+            MessageBox.Show(this, "Model yüklenmedi. Önce \"Modeli Eğit\" butonunu kullanın.", "Uyarı",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        using var dialog = new FolderBrowserDialog { Description = "Görüntülerin bulunduğu klasörü seçin" };
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        btnTopluTahmin.Enabled = false;
+        btnSonuclariKaydet.Enabled = false;
+        try
+        {
+            // jpg, jpeg ve png dosyaları alınır
+            var uzantilar = new[] { ".jpg", ".jpeg", ".png" };
+            var dosyalar = Directory.EnumerateFiles(dialog.SelectedPath)
+                .Where(f => uzantilar.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
+                .Order()
+                .ToList();
+
+            if (dosyalar.Count == 0)
+            {
+                MessageBox.Show(this, "Seçilen klasörde jpg, jpeg veya png görüntü bulunamadı.", "Uyarı",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var ilerleme = new Progress<(int Islenen, int Toplam)>(p =>
+                lblDurum.Text = $"Toplu tahmin: {p.Islenen}/{p.Toplam}");
+
+            // Tahminler arka planda yapılır, arayüz donmaz
+            var sonuc = await Task.Run(() => _tahminci.TopluTahmin(dosyalar, ilerleme));
+
+            _topluSonuclar = sonuc.Sonuclar;
+            lvToplu.BeginUpdate();
+            lvToplu.Items.Clear();
+            foreach (var s in sonuc.Sonuclar)
+                lvToplu.Items.Add(new ListViewItem([s.DosyaAdi, s.Etiket, s.Guven.ToString("P1")]));
+            lvToplu.EndUpdate();
+
+            lblToplu.Text = $"Toplam {dosyalar.Count} görüntü: {sonuc.Sonuclar.Count} başarılı, {sonuc.HataSayisi} hatalı (atlandı).";
+            lblDurum.Text = "Toplu tahmin tamamlandı.";
+            btnSonuclariKaydet.Enabled = sonuc.Sonuclar.Count > 0;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Hata("Klasör okunamadı.", ex);
+        }
+        catch (Exception ex)
+        {
+            Hata("Toplu tahmin sırasında beklenmeyen bir hata oluştu.", ex);
+        }
+        finally
+        {
+            btnTopluTahmin.Enabled = true;
+        }
+    }
+
+    private void btnSonuclariKaydet_Click(object? sender, EventArgs e)
+    {
+        if (_topluSonuclar.Count == 0)
+            return;
+
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Sonuçları kaydet",
+            Filter = "CSV dosyası|*.csv|Metin dosyası|*.txt",
+            FileName = "tahmin_sonuclari.csv"
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        try
+        {
+            SonucKaydedici.Kaydet(dialog.FileName, _topluSonuclar);
+            lblDurum.Text = $"Sonuçlar kaydedildi: {dialog.FileName}";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Hata("Dosya yazılamadı. Dosya açık olabilir veya yazma izni yok.", ex);
+        }
+        catch (Exception ex)
+        {
+            Hata("Sonuçlar kaydedilirken beklenmeyen bir hata oluştu.", ex);
+        }
+    }
+
     // Tüm kategorilerin skorlarını (azalan sırada) listeler
     private void SkorlariListele(TahminSonucu sonuc)
     {

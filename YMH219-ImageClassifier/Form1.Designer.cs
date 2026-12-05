@@ -15,6 +15,10 @@ partial class Form1
     private PictureBox pbGoruntu = null!;
     private Label lblTahmin = null!;
     private ListView lvSkorlar = null!;
+    private Button btnTopluTahmin = null!;
+    private Button btnSonuclariKaydet = null!;
+    private ListView lvToplu = null!;
+    private Label lblToplu = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -37,6 +41,10 @@ partial class Form1
         pbGoruntu = new PictureBox();
         lblTahmin = new Label();
         lvSkorlar = new ListView();
+        btnTopluTahmin = new Button();
+        btnSonuclariKaydet = new Button();
+        lvToplu = new ListView();
+        lblToplu = new Label();
         ((System.ComponentModel.ISupportInitialize)pbGoruntu).BeginInit();
         SuspendLayout();
 
@@ -109,9 +117,49 @@ partial class Form1
         lvSkorlar.Size = new Size(528, 180);
         lvSkorlar.View = View.Details;
 
+        // btnTopluTahmin
+        btnTopluTahmin.Location = new Point(170, 144);
+        btnTopluTahmin.Name = "btnTopluTahmin";
+        btnTopluTahmin.Size = new Size(220, 32);
+        btnTopluTahmin.Text = "Klasör Seç ve Toplu Tahmin";
+        btnTopluTahmin.UseVisualStyleBackColor = true;
+        btnTopluTahmin.Click += btnTopluTahmin_Click;
+
+        // btnSonuclariKaydet
+        btnSonuclariKaydet.Enabled = false;
+        btnSonuclariKaydet.Location = new Point(408, 144);
+        btnSonuclariKaydet.Name = "btnSonuclariKaydet";
+        btnSonuclariKaydet.Size = new Size(140, 32);
+        btnSonuclariKaydet.Text = "Sonuçları Kaydet";
+        btnSonuclariKaydet.UseVisualStyleBackColor = true;
+        btnSonuclariKaydet.Click += btnSonuclariKaydet_Click;
+
+        // lvToplu
+        lvToplu.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        lvToplu.Columns.Add("Dosya adı", 400);
+        lvToplu.Columns.Add("Tahmin", 200);
+        lvToplu.Columns.Add("Güven", 120);
+        lvToplu.FullRowSelect = true;
+        lvToplu.GridLines = true;
+        lvToplu.Location = new Point(12, 480);
+        lvToplu.Name = "lvToplu";
+        lvToplu.Size = new Size(866, 150);
+        lvToplu.View = View.Details;
+
+        // lblToplu
+        lblToplu.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        lblToplu.Location = new Point(12, 636);
+        lblToplu.Name = "lblToplu";
+        lblToplu.Size = new Size(866, 23);
+        lblToplu.Text = "Toplu tahmin sonucu: -";
+
         // Form1
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(890, 480);
+        ClientSize = new Size(890, 670);
+        Controls.Add(lblToplu);
+        Controls.Add(lvToplu);
+        Controls.Add(btnSonuclariKaydet);
+        Controls.Add(btnTopluTahmin);
         Controls.Add(lvSkorlar);
         Controls.Add(lblTahmin);
         Controls.Add(pbGoruntu);

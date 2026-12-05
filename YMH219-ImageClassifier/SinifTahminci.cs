@@ -84,6 +84,32 @@ public sealed class SinifTahminci : IDisposable
         return new TahminSonucu(cikti.PredictedLabel, cikti.Score.Max(), skorlar);
     }
 
+    /// <summary>
+    /// Verilen görüntülerin hepsini sırayla tahmin eder. Bozuk görüntüler atlanır, sayısı raporlanır.
+    /// </summary>
+    public TopluTahminSonucu TopluTahmin(IReadOnlyList<string> dosyalar, IProgress<(int Islenen, int Toplam)>? ilerleme = null)
+    {
+        var sonuclar = new List<TopluSonuc>();
+        var hataSayisi = 0;
+
+        for (var i = 0; i < dosyalar.Count; i++)
+        {
+            try
+            {
+                var tahmin = Tahmin(dosyalar[i]);
+                sonuclar.Add(new TopluSonuc(Path.GetFileName(dosyalar[i]), tahmin.Etiket, tahmin.Guven, DateTime.Now));
+            }
+            catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
+            {
+                // Bozuk veya okunamayan görüntü: atla ve say
+                hataSayisi++;
+            }
+            ilerleme?.Report((i + 1, dosyalar.Count));
+        }
+
+        return new TopluTahminSonucu(sonuclar, hataSayisi);
+    }
+
     public void Dispose() => _motor?.Dispose();
 }
 
@@ -96,3 +122,13 @@ public record TahminSonucu(string Etiket, float Guven, IReadOnlyList<KategoriSko
 /// Bir kategorinin güven skoru.
 /// </summary>
 public record KategoriSkoru(string Etiket, float Skor);
+
+/// <summary>
+/// Toplu tahmindeki tek satır.
+/// </summary>
+public record TopluSonuc(string DosyaAdi, string Etiket, float Guven, DateTime Zaman);
+
+/// <summary>
+/// Toplu tahmin özeti: başarılı sonuçlar ve atlanan (hatalı) görüntü sayısı.
+/// </summary>
+public record TopluTahminSonucu(List<TopluSonuc> Sonuclar, int HataSayisi);
