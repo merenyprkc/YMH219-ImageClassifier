@@ -94,6 +94,67 @@ public partial class Form1 : Form
         }
     }
 
+    private async void btnGoruntuSec_Click(object? sender, EventArgs e)
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Title = "Görüntü seçin",
+            Filter = "Görüntü dosyaları|*.jpg;*.jpeg;*.png|Tüm dosyalar|*.*"
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        try
+        {
+            // Önce görüntü gösterilir; bozuksa burada hata alınır
+            GoruntuGoster(dialog.FileName);
+
+            if (!_tahminci.ModelYuklendi)
+            {
+                lblTahmin.Text = "Tahmin: model yüklenmedi";
+                MessageBox.Show(this, "Model yüklenmedi. Önce \"Modeli Eğit\" butonunu kullanın.", "Uyarı",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            btnGoruntuSec.Enabled = false;
+            lblTahmin.Text = "Tahmin yapılıyor...";
+            var sonuc = await Task.Run(() => _tahminci.Tahmin(dialog.FileName));
+            lblTahmin.Text = $"Tahmin: {sonuc.Etiket} ({sonuc.Guven:P1})";
+        }
+        catch (FileNotFoundException ex)
+        {
+            lblTahmin.Text = "Tahmin: -";
+            Hata("Görüntü dosyası bulunamadı.", ex);
+        }
+        catch (Exception ex) when (ex is InvalidDataException or ArgumentException or OutOfMemoryException)
+        {
+            lblTahmin.Text = "Tahmin: -";
+            Hata("Seçilen dosya geçerli bir görüntü değil veya bozuk.", ex);
+        }
+        catch (Exception ex)
+        {
+            lblTahmin.Text = "Tahmin: -";
+            Hata("Tahmin sırasında beklenmeyen bir hata oluştu.", ex);
+        }
+        finally
+        {
+            btnGoruntuSec.Enabled = true;
+        }
+    }
+
+    // Görüntüyü dosyayı kilitlemeden yükler ve eski resmi serbest bırakır
+    private void GoruntuGoster(string yol)
+    {
+        using var akis = new FileStream(yol, FileMode.Open, FileAccess.Read, FileShare.Read);
+        using var kaynak = Image.FromStream(akis);
+        var kopya = new Bitmap(kaynak); // dosyadan bağımsız kopya
+
+        var eski = pbGoruntu.Image;
+        pbGoruntu.Image = kopya;
+        eski?.Dispose();
+    }
+
     // Hata mesajını kullanıcıya gösterir, uygulama kapanmaz
     private void Hata(string mesaj, Exception ex)
     {

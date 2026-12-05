@@ -10,6 +10,9 @@ public sealed class SinifTahminci : IDisposable
     private readonly MLContext _mlContext = new();
     private PredictionEngine<ModelInput, ModelOutput>? _motor;
 
+    // PredictionEngine thread-safe değildir; aynı anda tek tahmin yapılır
+    private readonly object _kilit = new();
+
     /// <summary>Model başarıyla yüklendi mi?</summary>
     public bool ModelYuklendi => _motor is not null;
 
@@ -36,5 +39,38 @@ public sealed class SinifTahminci : IDisposable
         }
     }
 
+    /// <summary>
+    /// Verilen görüntü için tahmin yapar. Dosya yoksa veya görüntü bozuksa anlaşılır hata fırlatır.
+    /// </summary>
+    public TahminSonucu Tahmin(string goruntuYolu)
+    {
+        if (_motor is null)
+            throw new InvalidOperationException("Model yüklenmedi. Önce modeli eğitin veya yükleyin.");
+
+        if (!File.Exists(goruntuYolu))
+            throw new FileNotFoundException($"Görüntü dosyası bulunamadı: {goruntuYolu}");
+
+        ModelOutput cikti;
+        try
+        {
+            lock (_kilit)
+            {
+                cikti = _motor.Predict(new ModelInput { ImagePath = goruntuYolu });
+            }
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidDataException($"Görüntü okunamadı veya bozuk: {Path.GetFileName(goruntuYolu)}", ex);
+        }
+
+        // Güven skoru, en yüksek sınıf olasılığıdır
+        return new TahminSonucu(cikti.PredictedLabel, cikti.Score.Max());
+    }
+
     public void Dispose() => _motor?.Dispose();
 }
+
+/// <summary>
+/// Tek bir görüntünün tahmin sonucu.
+/// </summary>
+public record TahminSonucu(string Etiket, float Guven);

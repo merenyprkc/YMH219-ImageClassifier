@@ -11,6 +11,9 @@ partial class Form1
     private Label lblDurum = null!;
     private Label lblSure = null!;
     private Label lblDogruluk = null!;
+    private Button btnGoruntuSec = null!;
+    private PictureBox pbGoruntu = null!;
+    private Label lblTahmin = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -29,6 +32,10 @@ partial class Form1
         lblDurum = new Label();
         lblSure = new Label();
         lblDogruluk = new Label();
+        btnGoruntuSec = new Button();
+        pbGoruntu = new PictureBox();
+        lblTahmin = new Label();
+        ((System.ComponentModel.ISupportInitialize)pbGoruntu).BeginInit();
         SuspendLayout();
 
         // btnModeliEgit
@@ -66,9 +73,35 @@ partial class Form1
         lblDogruluk.Size = new Size(380, 23);
         lblDogruluk.Text = "Doğruluk: -";
 
+        // btnGoruntuSec
+        btnGoruntuSec.Location = new Point(12, 144);
+        btnGoruntuSec.Name = "btnGoruntuSec";
+        btnGoruntuSec.Size = new Size(140, 32);
+        btnGoruntuSec.Text = "Görüntü Seç";
+        btnGoruntuSec.UseVisualStyleBackColor = true;
+        btnGoruntuSec.Click += btnGoruntuSec_Click;
+
+        // pbGoruntu
+        pbGoruntu.BorderStyle = BorderStyle.FixedSingle;
+        pbGoruntu.Location = new Point(12, 184);
+        pbGoruntu.Name = "pbGoruntu";
+        pbGoruntu.Size = new Size(320, 280);
+        pbGoruntu.SizeMode = PictureBoxSizeMode.Zoom;
+        pbGoruntu.TabStop = false;
+
+        // lblTahmin
+        lblTahmin.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+        lblTahmin.Location = new Point(350, 184);
+        lblTahmin.Name = "lblTahmin";
+        lblTahmin.Size = new Size(520, 30);
+        lblTahmin.Text = "Tahmin: -";
+
         // Form1
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(800, 450);
+        ClientSize = new Size(890, 480);
+        Controls.Add(lblTahmin);
+        Controls.Add(pbGoruntu);
+        Controls.Add(btnGoruntuSec);
         Controls.Add(lblDogruluk);
         Controls.Add(lblSure);
         Controls.Add(lblDurum);
@@ -77,7 +110,12 @@ partial class Form1
         Name = "Form1";
         Text = "Görüntü Sınıflandırıcı";
         Load += Form1_Load;
-        FormClosed += (_, _) => _tahminci.Dispose();
+        FormClosed += (_, _) =>
+        {
+            pbGoruntu.Image?.Dispose();
+            _tahminci.Dispose();
+        };
+        ((System.ComponentModel.ISupportInitialize)pbGoruntu).EndInit();
         ResumeLayout(false);
     }
 }
