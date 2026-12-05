@@ -119,8 +119,10 @@ public partial class Form1 : Form
 
             btnGoruntuSec.Enabled = false;
             lblTahmin.Text = "Tahmin yapılıyor...";
+            lvSkorlar.Items.Clear();
             var sonuc = await Task.Run(() => _tahminci.Tahmin(dialog.FileName));
             lblTahmin.Text = $"Tahmin: {sonuc.Etiket} ({sonuc.Guven:P1})";
+            SkorlariListele(sonuc);
         }
         catch (FileNotFoundException ex)
         {
@@ -141,6 +143,16 @@ public partial class Form1 : Form
         {
             btnGoruntuSec.Enabled = true;
         }
+    }
+
+    // Tüm kategorilerin skorlarını (azalan sırada) listeler
+    private void SkorlariListele(TahminSonucu sonuc)
+    {
+        lvSkorlar.BeginUpdate();
+        lvSkorlar.Items.Clear();
+        foreach (var skor in sonuc.Skorlar)
+            lvSkorlar.Items.Add(new ListViewItem([skor.Etiket, skor.Skor.ToString("P1")]));
+        lvSkorlar.EndUpdate();
     }
 
     // Görüntüyü dosyayı kilitlemeden yükler ve eski resmi serbest bırakır

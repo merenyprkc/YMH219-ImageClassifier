@@ -1,4 +1,5 @@
 using Microsoft.ML;
+using Microsoft.ML.Data;
 
 namespace YMH219_ImageClassifier;
 
@@ -9,6 +10,9 @@ public sealed class SinifTahminci : IDisposable
 {
     private readonly MLContext _mlContext = new();
     private PredictionEngine<ModelInput, ModelOutput>? _motor;
+
+    // Score dizisindeki sıraya karşılık gelen kategori adları
+    private string[] _kategoriler = [];
 
     // PredictionEngine thread-safe değildir; aynı anda tek tahmin yapılır
     private readonly object _kilit = new();
@@ -26,12 +30,19 @@ public sealed class SinifTahminci : IDisposable
 
         try
         {
-            var model = _mlContext.Model.Load(modelYolu, out _);
+            var model = _mlContext.Model.Load(modelYolu, out var girdiSemasi);
             var yeniMotor = _mlContext.Model.CreatePredictionEngine<ModelInput, ModelOutput>(model);
+
+            // Kategori adları Score sütununun slot adlarından okunur
+            var skorSutunu = model.GetOutputSchema(girdiSemasi)["Score"];
+            VBuffer<ReadOnlyMemory<char>> adlar = default;
+            skorSutunu.GetSlotNames(ref adlar);
+            var kategoriler = adlar.DenseValues().Select(a => a.ToString()).ToArray();
 
             // Yeni model hazır olunca eskisi serbest bırakılır
             _motor?.Dispose();
             _motor = yeniMotor;
+            _kategoriler = kategoriler;
         }
         catch (Exception ex) when (ex is not FileNotFoundException)
         {
@@ -64,7 +75,13 @@ public sealed class SinifTahminci : IDisposable
         }
 
         // Güven skoru, en yüksek sınıf olasılığıdır
-        return new TahminSonucu(cikti.PredictedLabel, cikti.Score.Max());
+        // Tüm kategorilerin skorları, yüksekten düşüğe sıralanır
+        var skorlar = cikti.Score
+            .Select((skor, i) => new KategoriSkoru(i < _kategoriler.Length ? _kategoriler[i] : $"Sınıf {i}", skor))
+            .OrderByDescending(k => k.Skor)
+            .ToList();
+
+        return new TahminSonucu(cikti.PredictedLabel, cikti.Score.Max(), skorlar);
     }
 
     public void Dispose() => _motor?.Dispose();
@@ -73,4 +90,9 @@ public sealed class SinifTahminci : IDisposable
 /// <summary>
 /// Tek bir görüntünün tahmin sonucu.
 /// </summary>
-public record TahminSonucu(string Etiket, float Guven);
+public record TahminSonucu(string Etiket, float Guven, IReadOnlyList<KategoriSkoru> Skorlar);
+
+/// <summary>
+/// Bir kategorinin güven skoru.
+/// </summary>
+public record KategoriSkoru(string Etiket, float Skor);

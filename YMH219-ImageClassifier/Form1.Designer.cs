@@ -14,6 +14,7 @@ partial class Form1
     private Button btnGoruntuSec = null!;
     private PictureBox pbGoruntu = null!;
     private Label lblTahmin = null!;
+    private ListView lvSkorlar = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -35,6 +36,7 @@ partial class Form1
         btnGoruntuSec = new Button();
         pbGoruntu = new PictureBox();
         lblTahmin = new Label();
+        lvSkorlar = new ListView();
         ((System.ComponentModel.ISupportInitialize)pbGoruntu).BeginInit();
         SuspendLayout();
 
@@ -96,9 +98,21 @@ partial class Form1
         lblTahmin.Size = new Size(520, 30);
         lblTahmin.Text = "Tahmin: -";
 
+        // lvSkorlar
+        lvSkorlar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        lvSkorlar.Columns.Add("Kategori", 250);
+        lvSkorlar.Columns.Add("Güven", 120);
+        lvSkorlar.FullRowSelect = true;
+        lvSkorlar.GridLines = true;
+        lvSkorlar.Location = new Point(350, 224);
+        lvSkorlar.Name = "lvSkorlar";
+        lvSkorlar.Size = new Size(528, 180);
+        lvSkorlar.View = View.Details;
+
         // Form1
         AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(890, 480);
+        Controls.Add(lvSkorlar);
         Controls.Add(lblTahmin);
         Controls.Add(pbGoruntu);
         Controls.Add(btnGoruntuSec);
