@@ -58,8 +58,11 @@ public class ModelEgitici
         var hat = _mlContext.Transforms.Conversion.MapValueToKey("LabelKey", "Label")
             .Append(_mlContext.Transforms.LoadImages("ImageObject", null, "ImagePath"))
             .Append(_mlContext.Transforms.ResizeImages("ImageObject", GoruntuBoyutu, GoruntuBoyutu))
+            .Append(_mlContext.Transforms.ExtractPixels("Pixels", "ImageObject"))
             .Append(_mlContext.Transforms.DnnFeaturizeImage("Features",
-                m => m.ModelSelector.ResNet18(_mlContext, m.OutputColumn, m.InputColumn), "ImageObject"))
+                m => m.ModelSelector.ResNet18(_mlContext, m.OutputColumn, m.InputColumn), "Pixels"))
+            // Özellikler bir kez hesaplanıp önbelleğe alınır; SDCA her turda ResNet'i yeniden çalıştırmaz
+            .AppendCacheCheckpoint(_mlContext)
             .Append(_mlContext.MulticlassClassification.Trainers.SdcaMaximumEntropy("LabelKey", "Features"))
             .Append(_mlContext.Transforms.Conversion.MapKeyToValue("PredictedLabel"));
 
@@ -67,11 +70,52 @@ public class ModelEgitici
     }
 
     /// <summary>
-    /// Veri klasöründen okuyup eğitir.
+    /// Veriyi %80 eğitim / %20 test olarak ayırır, eğitir, test doğruluğunu hesaplar
+    /// ve modeli model.zip olarak kaydeder.
     /// </summary>
-    public ITransformer Egit(string veriKlasoru)
+    public EgitimSonucu EgitVeKaydet(string veriKlasoru, string modelYolu, IProgress<string>? ilerleme = null)
     {
-        var veri = _mlContext.Data.LoadFromEnumerable(VeriyiOku(veriKlasoru));
-        return Egit(veri);
+        var saat = System.Diagnostics.Stopwatch.StartNew();
+
+        ilerleme?.Report("Görüntüler okunuyor...");
+        var girdiler = VeriyiOku(veriKlasoru);
+        var kategoriler = girdiler.Select(g => g.Label).Distinct().Order().ToArray();
+        var veri = _mlContext.Data.LoadFromEnumerable(girdiler);
+
+        // Eğitim / test ayrımı
+        var ayrim = _mlContext.Data.TrainTestSplit(veri, testFraction: 0.2, seed: 1);
+
+        ilerleme?.Report("Model eğitiliyor (ResNet18 + SDCA)...");
+        var model = Egit(ayrim.TrainSet);
+
+        ilerleme?.Report("Doğruluk hesaplanıyor...");
+        var tahminler = model.Transform(ayrim.TestSet);
+        var metrik = _mlContext.MulticlassClassification.Evaluate(tahminler, labelColumnName: "LabelKey");
+
+        ilerleme?.Report("Model kaydediliyor...");
+        var klasor = Path.GetDirectoryName(Path.GetFullPath(modelYolu));
+        if (!string.IsNullOrEmpty(klasor))
+            Directory.CreateDirectory(klasor);
+        _mlContext.Model.Save(model, veri.Schema, modelYolu);
+
+        saat.Stop();
+        return new EgitimSonucu(
+            Dogruluk: metrik.MicroAccuracy,
+            Sure: saat.Elapsed,
+            EgitimSayisi: _mlContext.Data.CreateEnumerable<ModelInput>(ayrim.TrainSet, reuseRowObject: true).Count(),
+            TestSayisi: _mlContext.Data.CreateEnumerable<ModelInput>(ayrim.TestSet, reuseRowObject: true).Count(),
+            Kategoriler: kategoriler,
+            ModelYolu: modelYolu);
     }
 }
+
+/// <summary>
+/// Eğitim sonrası özet bilgiler.
+/// </summary>
+public record EgitimSonucu(
+    double Dogruluk,
+    TimeSpan Sure,
+    int EgitimSayisi,
+    int TestSayisi,
+    string[] Kategoriler,
+    string ModelYolu);
