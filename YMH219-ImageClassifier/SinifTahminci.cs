@@ -40,9 +40,12 @@ public sealed class SinifTahminci : IDisposable
             var kategoriler = adlar.DenseValues().Select(a => a.ToString()).ToArray();
 
             // Yeni model hazır olunca eskisi serbest bırakılır
-            _motor?.Dispose();
-            _motor = yeniMotor;
-            _kategoriler = kategoriler;
+            lock (_kilit)
+            {
+                _motor?.Dispose();
+                _motor = yeniMotor;
+                _kategoriler = kategoriler;
+            }
         }
         catch (Exception ex) when (ex is not FileNotFoundException)
         {

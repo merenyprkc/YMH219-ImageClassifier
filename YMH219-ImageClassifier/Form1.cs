@@ -10,9 +10,33 @@ public partial class Form1 : Form
 
     private readonly SinifTahminci _tahminci = new();
 
+    // Eğitim, yükleme veya tahmin sürerken true olur; butonlar kapatılır
+    private bool _mesgul;
+
     public Form1()
     {
         InitializeComponent();
+        ButonlariGuncelle();
+    }
+
+    // Buton etkin/pasif durumlarını tek yerden ayarlar
+    private void ButonlariGuncelle()
+    {
+        var tahminEdilebilir = !_mesgul && _tahminci.ModelYuklendi;
+        btnModeliEgit.Enabled = !_mesgul;
+        btnGoruntuSec.Enabled = tahminEdilebilir;
+        btnTopluTahmin.Enabled = tahminEdilebilir;
+        btnSonuclariKaydet.Enabled = !_mesgul && _topluSonuclar.Count > 0;
+    }
+
+    // Yeni model eğitilirken eski modele ait sonuçlar temizlenir
+    private void SonuclariTemizle()
+    {
+        lblTahmin.Text = "Tahmin: -";
+        lvSkorlar.Items.Clear();
+        lvToplu.Items.Clear();
+        lblToplu.Text = "Toplu tahmin sonucu: -";
+        _topluSonuclar = [];
     }
 
     // Açılışta model.zip varsa otomatik yüklenir
@@ -23,7 +47,11 @@ public partial class Form1 : Form
             lblDurum.Text = "Model bulunamadı. \"Modeli Eğit\" butonuyla eğitin.";
             return;
         }
+        _mesgul = true;
+        ButonlariGuncelle();
         await ModeliYukleAsync();
+        _mesgul = false;
+        ButonlariGuncelle();
     }
 
     // Modeli arka planda yükler, hata olursa durum etiketine yazar
@@ -57,7 +85,9 @@ public partial class Form1 : Form
         }
 
         // Eğitim sürerken butonu kapat, ilerleme çubuğunu göster
-        btnModeliEgit.Enabled = false;
+        _mesgul = true;
+        SonuclariTemizle();
+        ButonlariGuncelle();
         progressEgitim.Visible = true;
 
         // Progress<T> UI thread'inde oluşturulduğu için mesajlar güvenle etikete yazılır
@@ -90,7 +120,8 @@ public partial class Form1 : Form
         finally
         {
             progressEgitim.Visible = false;
-            btnModeliEgit.Enabled = true;
+            _mesgul = false;
+            ButonlariGuncelle();
         }
     }
 
@@ -117,7 +148,8 @@ public partial class Form1 : Form
                 return;
             }
 
-            btnGoruntuSec.Enabled = false;
+            _mesgul = true;
+            ButonlariGuncelle();
             lblTahmin.Text = "Tahmin yapılıyor...";
             lvSkorlar.Items.Clear();
             var sonuc = await Task.Run(() => _tahminci.Tahmin(dialog.FileName));
@@ -141,7 +173,8 @@ public partial class Form1 : Form
         }
         finally
         {
-            btnGoruntuSec.Enabled = true;
+            _mesgul = false;
+            ButonlariGuncelle();
         }
     }
 
@@ -161,8 +194,8 @@ public partial class Form1 : Form
         if (dialog.ShowDialog(this) != DialogResult.OK)
             return;
 
-        btnTopluTahmin.Enabled = false;
-        btnSonuclariKaydet.Enabled = false;
+        _mesgul = true;
+        ButonlariGuncelle();
         try
         {
             // jpg, jpeg ve png dosyaları alınır
@@ -194,7 +227,6 @@ public partial class Form1 : Form
 
             lblToplu.Text = $"Toplam {dosyalar.Count} görüntü: {sonuc.Sonuclar.Count} başarılı, {sonuc.HataSayisi} hatalı (atlandı).";
             lblDurum.Text = "Toplu tahmin tamamlandı.";
-            btnSonuclariKaydet.Enabled = sonuc.Sonuclar.Count > 0;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -206,7 +238,8 @@ public partial class Form1 : Form
         }
         finally
         {
-            btnTopluTahmin.Enabled = true;
+            _mesgul = false;
+            ButonlariGuncelle();
         }
     }
 

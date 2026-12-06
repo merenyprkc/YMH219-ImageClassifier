@@ -8,7 +8,8 @@ partial class Form1
 
     private Button btnModeliEgit = null!;
     private ProgressBar progressEgitim = null!;
-    private Label lblDurum = null!;
+    private StatusStrip statusStrip = null!;
+    private ToolStripStatusLabel lblDurum = null!;
     private Label lblSure = null!;
     private Label lblDogruluk = null!;
     private Button btnGoruntuSec = null!;
@@ -34,7 +35,8 @@ partial class Form1
         components = new System.ComponentModel.Container();
         btnModeliEgit = new Button();
         progressEgitim = new ProgressBar();
-        lblDurum = new Label();
+        statusStrip = new StatusStrip();
+        lblDurum = new ToolStripStatusLabel();
         lblSure = new Label();
         lblDogruluk = new Label();
         btnGoruntuSec = new Button();
@@ -64,26 +66,30 @@ partial class Form1
         progressEgitim.Style = ProgressBarStyle.Marquee;
         progressEgitim.Visible = false;
 
+        // statusStrip
+        statusStrip.Items.Add(lblDurum);
+        statusStrip.Name = "statusStrip";
+
         // lblDurum
-        lblDurum.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        lblDurum.Location = new Point(12, 56);
         lblDurum.Name = "lblDurum";
-        lblDurum.Size = new Size(776, 23);
         lblDurum.Text = "Hazır.";
 
         // lblSure
+        lblSure.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         lblSure.Location = new Point(12, 84);
         lblSure.Name = "lblSure";
         lblSure.Size = new Size(380, 23);
         lblSure.Text = "Eğitim süresi: -";
 
         // lblDogruluk
+        lblDogruluk.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         lblDogruluk.Location = new Point(12, 108);
         lblDogruluk.Name = "lblDogruluk";
         lblDogruluk.Size = new Size(380, 23);
         lblDogruluk.Text = "Doğruluk: -";
 
         // btnGoruntuSec
+        btnGoruntuSec.Enabled = false;
         btnGoruntuSec.Location = new Point(12, 144);
         btnGoruntuSec.Name = "btnGoruntuSec";
         btnGoruntuSec.Size = new Size(140, 32);
@@ -100,6 +106,7 @@ partial class Form1
         pbGoruntu.TabStop = false;
 
         // lblTahmin
+        lblTahmin.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         lblTahmin.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
         lblTahmin.Location = new Point(350, 184);
         lblTahmin.Name = "lblTahmin";
@@ -118,6 +125,7 @@ partial class Form1
         lvSkorlar.View = View.Details;
 
         // btnTopluTahmin
+        btnTopluTahmin.Enabled = false;
         btnTopluTahmin.Location = new Point(170, 144);
         btnTopluTahmin.Name = "btnTopluTahmin";
         btnTopluTahmin.Size = new Size(220, 32);
@@ -155,7 +163,8 @@ partial class Form1
 
         // Form1
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(890, 670);
+        ClientSize = new Size(890, 700);
+        MinimumSize = new Size(800, 600);
         Controls.Add(lblToplu);
         Controls.Add(lvToplu);
         Controls.Add(btnSonuclariKaydet);
@@ -166,7 +175,7 @@ partial class Form1
         Controls.Add(btnGoruntuSec);
         Controls.Add(lblDogruluk);
         Controls.Add(lblSure);
-        Controls.Add(lblDurum);
+        Controls.Add(statusStrip);
         Controls.Add(progressEgitim);
         Controls.Add(btnModeliEgit);
         Name = "Form1";
