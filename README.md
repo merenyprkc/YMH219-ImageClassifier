@@ -53,8 +53,8 @@ Farklı kategoriler de kullanılabilir. En az 2 kategori gerekir.
 - İşlemci: Intel Core i7-12650H, 16 GB RAM
 - Eğitim CPU üzerinde yapılır (ONNX Runtime CPU). GPU kullanılmaz.
 - Eğitim süresi: yaklaşık 21 saniye (232 eğitim görüntüsü)
-- Test doğruluğu: %83,8 (68 test görüntüsü)
-- Doğruluk ve süre, "Modeli Eğit" sonrası arayüzde de görünür. Ayrım rastgele olduğu için değerler eğitimden eğitime biraz değişebilir.
+- Test doğruluğu: yaklaşık %82-84 (68 test görüntüsü). Repodaki `model.zip` için %83,8, arayüzden yapılan başka bir eğitimde %82,4 ölçüldü.
+- Doğruluk ve süre, "Modeli Eğit" sonrası arayüzde de görünür. Eğitimden eğitime değerler biraz değişebilir.
 
 ## Kurulum ve çalıştırma
 
@@ -91,7 +91,7 @@ Eğitilmiş `model.zip` repoda hazırdır (yaklaşık 59 MB). Uygulama açılı�
 
 ## Bilinen sınırlamalar
 
-- Veri seti küçüktür (kategori başına 60 görüntü), doğruluk %83,8 ile sınırlıdır.
+- Veri seti küçüktür (kategori başına 60 görüntü), doğruluk yaklaşık %83 ile sınırlıdır.
 - Model eğitim dışı görüntülerde de yüksek güven skoru verebilir. Güven skoru gerçek doğruluğu göstermez.
 - `Ornekler/` içindeki görüntüler eğitim verisinden alındığı için bunlarda doğruluk yapay olarak yüksek çıkar.
 - Yalnızca Windows x64 desteklenir. GPU kullanılmaz.
