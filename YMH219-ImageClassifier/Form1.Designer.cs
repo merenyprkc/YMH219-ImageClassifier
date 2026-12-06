@@ -20,6 +20,11 @@ partial class Form1
     private Button btnSonuclariKaydet = null!;
     private ListView lvToplu = null!;
     private Label lblToplu = null!;
+    private ColumnHeader colSkorKategori = null!;
+    private ColumnHeader colSkorGuven = null!;
+    private ColumnHeader colTopluDosya = null!;
+    private ColumnHeader colTopluTahmin = null!;
+    private ColumnHeader colTopluGuven = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -47,6 +52,11 @@ partial class Form1
         btnSonuclariKaydet = new Button();
         lvToplu = new ListView();
         lblToplu = new Label();
+        colSkorKategori = new ColumnHeader();
+        colSkorGuven = new ColumnHeader();
+        colTopluDosya = new ColumnHeader();
+        colTopluTahmin = new ColumnHeader();
+        colTopluGuven = new ColumnHeader();
         ((System.ComponentModel.ISupportInitialize)pbGoruntu).BeginInit();
         SuspendLayout();
 
@@ -67,7 +77,7 @@ partial class Form1
         progressEgitim.Visible = false;
 
         // statusStrip
-        statusStrip.Items.Add(lblDurum);
+        statusStrip.Items.AddRange(new ToolStripItem[] { lblDurum });
         statusStrip.Name = "statusStrip";
 
         // lblDurum
@@ -115,8 +125,7 @@ partial class Form1
 
         // lvSkorlar
         lvSkorlar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        lvSkorlar.Columns.Add("Kategori", 250);
-        lvSkorlar.Columns.Add("Güven", 120);
+        lvSkorlar.Columns.AddRange(new ColumnHeader[] { colSkorKategori, colSkorGuven });
         lvSkorlar.FullRowSelect = true;
         lvSkorlar.GridLines = true;
         lvSkorlar.Location = new Point(350, 224);
@@ -144,9 +153,7 @@ partial class Form1
 
         // lvToplu
         lvToplu.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        lvToplu.Columns.Add("Dosya adı", 400);
-        lvToplu.Columns.Add("Tahmin", 200);
-        lvToplu.Columns.Add("Güven", 120);
+        lvToplu.Columns.AddRange(new ColumnHeader[] { colTopluDosya, colTopluTahmin, colTopluGuven });
         lvToplu.FullRowSelect = true;
         lvToplu.GridLines = true;
         lvToplu.Location = new Point(12, 480);
@@ -160,6 +167,26 @@ partial class Form1
         lblToplu.Name = "lblToplu";
         lblToplu.Size = new Size(866, 23);
         lblToplu.Text = "Toplu tahmin sonucu: -";
+
+        // colSkorKategori
+        colSkorKategori.Text = "Kategori";
+        colSkorKategori.Width = 250;
+
+        // colSkorGuven
+        colSkorGuven.Text = "Güven";
+        colSkorGuven.Width = 120;
+
+        // colTopluDosya
+        colTopluDosya.Text = "Dosya adı";
+        colTopluDosya.Width = 400;
+
+        // colTopluTahmin
+        colTopluTahmin.Text = "Tahmin";
+        colTopluTahmin.Width = 200;
+
+        // colTopluGuven
+        colTopluGuven.Text = "Güven";
+        colTopluGuven.Width = 120;
 
         // Form1
         AutoScaleMode = AutoScaleMode.Font;
@@ -181,11 +208,6 @@ partial class Form1
         Name = "Form1";
         Text = "Görüntü Sınıflandırıcı";
         Load += Form1_Load;
-        FormClosed += (_, _) =>
-        {
-            pbGoruntu.Image?.Dispose();
-            _tahminci.Dispose();
-        };
         ((System.ComponentModel.ISupportInitialize)pbGoruntu).EndInit();
         ResumeLayout(false);
     }

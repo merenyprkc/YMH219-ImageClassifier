@@ -19,6 +19,14 @@ public partial class Form1 : Form
         ButonlariGuncelle();
     }
 
+    // Form kapanırken resim ve model serbest bırakılır
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        pbGoruntu.Image?.Dispose();
+        _tahminci.Dispose();
+        base.OnFormClosed(e);
+    }
+
     // Buton etkin/pasif durumlarını tek yerden ayarlar
     private void ButonlariGuncelle()
     {
